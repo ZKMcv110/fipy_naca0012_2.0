@@ -200,8 +200,8 @@ def calculate_performance_parameters(mesh, p, T, Vf, rho, U, k_fluid, T_inlet, T
     # 计算通道几何参数
     x_coords = mesh.cellCenters[0].value
     y_coords = mesh.cellCenters[1].value
-    L_channel = numerix.max(x_coords) - numerix.min(x_coords)
-    H_channel = numerix.max(y_coords) - numerix.min(y_coords)
+    L_channel = numerix.amax(x_coords) - numerix.amin(x_coords)
+    H_channel = numerix.amax(y_coords) - numerix.amin(y_coords)
 
     # 水力直径
     D_h = 2 * H_channel
@@ -356,7 +356,7 @@ def extended_postprocessing(mesh, Vx, Vy, p, T, Nu_avg, darcy_f, L_channel, H_ch
     y_coords = mesh.cellCenters[1]
 
     # 找到接近y=0的点
-    center_line_indices = numerix.where(numerix.abs(y_coords.value) < 0.5)[0]
+    center_line_indices = numerix.where(numerix.fabs(y_coords.value) < 0.5)[0]
     if len(center_line_indices) > 0:
         x_center = x_coords.value[center_line_indices]
         Vx_center = Vx.value[center_line_indices]
@@ -491,16 +491,16 @@ CFD后处理总结报告
 
 场变量统计:
 ----------
-- 最大速度: {numerix.max(V_mag.value):.4f}
-- 最小速度: {numerix.min(V_mag.value):.4f}
+- 最大速度: {numerix.amax(V_mag.value):.4f}
+- 最小速度: {numerix.amin(V_mag.value):.4f}
 - 平均速度: {numerix.average(V_mag.value):.4f}
 
-- 最大压力: {numerix.max(p.value):.4f}
-- 最小压力: {numerix.min(p.value):.4f}
+- 最大压力: {numerix.amax(p.value):.4f}
+- 最小压力: {numerix.amin(p.value):.4f}
 - 平均压力: {numerix.average(p.value):.4f}
 
-- 最高温度: {numerix.max(T.value):.2f} K
-- 最低温度: {numerix.min(T.value):.2f} K
+- 最高温度: {numerix.amax(T.value):.2f} K
+- 最低温度: {numerix.amin(T.value):.2f} K
 - 平均温度: {numerix.average(T.value):.2f} K
 
 传热性能:
@@ -622,7 +622,7 @@ def main():
     # 求解参数
     V_limit = 1e2
     p_limit = 2e3
-    MaxSweep = 50  # 正式计算时使用300
+    MaxSweep = 1  # 正式计算时使用300
     # MaxSweep = 5  # 调试时使用5
     res_limit = 1e-4
     sum_res_list = []
